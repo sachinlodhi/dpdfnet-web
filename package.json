@@ -1,0 +1,70 @@
+{
+  "name": "dpdfnet-web",
+  "version": "0.1.0",
+  "description": "Streaming DPDFNet speech denoiser for the browser and Node: a JavaScript port of fast-dpdfnet on onnxruntime-web (WebAssembly).",
+  "keywords": [
+    "denoise",
+    "noise-suppression",
+    "speech-enhancement",
+    "dpdfnet",
+    "onnxruntime-web",
+    "webassembly",
+    "audio"
+  ],
+  "license": "Apache-2.0",
+  "author": "Sachin Lodhi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sachinlodhi/dpdfnet-web.git"
+  },
+  "type": "module",
+  "main": "./src/createDenoiser.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/createDenoiser.js"
+    },
+    "./core": {
+      "types": "./types/core.d.ts",
+      "default": "./src/dpdfnetCore.js"
+    },
+    "./worker": "./src/denoiseWorker.js",
+    "./mic": {
+      "types": "./types/mic.d.ts",
+      "default": "./src/micDenoiser.js"
+    },
+    "./mic-processor": "./src/micProcessor.js",
+    "./node": {
+      "types": "./types/node.d.ts",
+      "default": "./src/node.js"
+    },
+    "./models/*": "./models/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/",
+    "types/",
+    "models/dpdfnet.json",
+    "models/dpdfnet_bt_t10_qint8.onnx",
+    "NOTICE",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "./src/denoiseWorker.js",
+    "./src/micProcessor.js"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "demo": "node demo/server.mjs",
+    "export-model": "python3 scripts/export_model.py",
+    "check-models": "node scripts/check-models.mjs",
+    "prepublishOnly": "node scripts/check-models.mjs && npm test"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.31.1"
+  }
+}

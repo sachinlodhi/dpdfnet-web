@@ -1,0 +1,102 @@
+{
+ "ortVersion": "1.31.1",
+ "models": [
+  {
+   "file": "models/dpdfnet.json",
+   "raw": 31904,
+   "gzip": 2140,
+   "brotli": 1666
+  },
+  {
+   "file": "models/dpdfnet_bt_fp32.onnx",
+   "raw": 8674765,
+   "gzip": 7994245,
+   "brotli": 7911784
+  },
+  {
+   "file": "models/dpdfnet_bt_t10_qint8.onnx",
+   "raw": 3066531,
+   "gzip": 2427458,
+   "brotli": 2371555
+  }
+ ],
+ "ortWasmLoaded": {
+  "file": "bench/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+  "raw": 14848852,
+  "gzip": 3792479,
+  "brotli": 2449236
+ },
+ "ortGlueLoaded": [
+  {
+   "file": "bench/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
+   "raw": 24738,
+   "gzip": 9159,
+   "brotli": 8138
+  },
+  {
+   "file": "bench/node_modules/onnxruntime-web/dist/ort.wasm.min.mjs",
+   "raw": 53725,
+   "gzip": 17161,
+   "brotli": 15409
+  }
+ ],
+ "ortOtherBuildsForComparison": [
+  {
+   "file": "bench/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm",
+   "raw": 29520971,
+   "gzip": 6876963,
+   "brotli": 4113149
+  },
+  {
+   "file": "bench/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm",
+   "raw": 28747738,
+   "gzip": 7101248,
+   "brotli": 4315487
+  },
+  {
+   "file": "bench/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jspi.wasm",
+   "raw": 17920659,
+   "gzip": 4405492,
+   "brotli": 2873771
+  }
+ ],
+ "src": [
+  {
+   "file": "src/createDenoiser.js",
+   "raw": 2392,
+   "gzip": 1019,
+   "brotli": 884
+  },
+  {
+   "file": "src/denoiseWorker.js",
+   "raw": 3526,
+   "gzip": 1446,
+   "brotli": 1280
+  },
+  {
+   "file": "src/dpdfnetCore.js",
+   "raw": 6513,
+   "gzip": 2298,
+   "brotli": 2071
+  }
+ ],
+ "srcTotal": {
+  "raw": 12431,
+  "gzip": 4763,
+  "brotli": 4235
+ },
+ "modelsOnnx": [
+  {
+   "file": "models/dpdfnet_bt_fp32.onnx",
+   "raw": 8674765,
+   "gzip": 7994245,
+   "brotli": 7911784
+  },
+  {
+   "file": "models/dpdfnet_bt_t10_qint8.onnx",
+   "raw": 3066531,
+   "gzip": 2427458,
+   "brotli": 2371555
+  }
+ ]
+}

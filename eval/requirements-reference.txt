@@ -1,0 +1,5 @@
+# Python reference environment (Python 3.10) for py_reference.py: fast-dpdfnet at the commit the port follows.
+numpy==2.2.6
+scipy==1.15.3
+onnxruntime==1.23.2
+fast-dpdfnet @ git+https://github.com/suyash-singh101/fast-dpdfnet@87b4d587038bf1c64cc5473da5c1af39cd970329

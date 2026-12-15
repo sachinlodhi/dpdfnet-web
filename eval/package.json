@@ -1,0 +1,9 @@
+{
+  "name": "dpdfnet-web-eval",
+  "private": true,
+  "type": "module",
+  "description": "Quality and speech-recognition evaluation of the JavaScript DPDFNet port (see README.md)",
+  "dependencies": {
+    "onnxruntime-web": "1.31.1"
+  }
+}

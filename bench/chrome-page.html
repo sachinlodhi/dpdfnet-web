@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>dpdfnet-web bench</title>
+<script type="module">
+// Each call starts a fresh module worker, runs one configuration in it, and returns the result.
+window.runCfg = (cfg) => new Promise((resolve, reject) => {
+    const w = new Worker('/bench/chrome-worker.js', { type: 'module' });
+    w.onmessage = (e) => { w.terminate(); resolve(e.data); };
+    w.onerror = (e) => { w.terminate(); reject(new Error(e.message || 'worker error')); };
+    w.postMessage(cfg);
+});
+window.isolated = crossOriginIsolated;
+</script>
