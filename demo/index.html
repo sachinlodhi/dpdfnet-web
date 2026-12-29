@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>dpdfnet-web demo</title>
+    <link rel="icon" href="data:," />
+    <!-- No build step: the package's own files, and onnxruntime-web straight from node_modules.
+         The import map is read on this page and its URL handed to the worker (workers do not
+         see import maps). Run `npm install`, then `npm run demo`. -->
+    <script type="importmap">
+      { "imports": { "onnxruntime-web/wasm": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.bundle.min.mjs" } }
+    </script>
+    <style>
+      :root { color-scheme: light dark; --fg: #1d1d1b; --muted: #6b6b66; --line: #d9d7d0; --bg: #f7f6f2; --accent: #0b6e4f; }
+      @media (prefers-color-scheme: dark) { :root { --fg: #ecebe6; --muted: #a3a29b; --line: #3a3935; --bg: #171715; --accent: #4fbf94; } }
+      body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+      [hidden] { display: none !important; }
+      a { color: var(--accent); }
+      main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+      h1 { font-size: 20px; margin: 0 0 4px; }
+      h2 { font-size: 16px; margin: 28px 0 8px; }
+      p { margin: 4px 0; color: var(--muted); }
+      section { border-top: 1px solid var(--line); padding-top: 4px; }
+      .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+      button, select { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); cursor: pointer; }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      button:disabled { opacity: 0.5; cursor: default; }
+      .ab { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; align-items: center; margin: 12px 0; }
+      audio { width: 100%; }
+      #status, .stats { font-variant-numeric: tabular-nums; }
+      .stats { color: var(--fg); }
+      .err { color: #c0392b; }
+      .drop { border: 1.5px dashed var(--line); border-radius: 10px; padding: 18px; margin: 10px 0; text-align: center; }
+      .drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+      .drop p { margin: 0 0 8px; }
+      h3 { font-size: 15px; margin: 20px 0 4px; }
+      #liveHear label { margin-left: 8px; }
+      #liveView { display: block; width: 100%; height: 150px; margin: 10px 0 4px; border: 1px solid var(--line); border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>dpdfnet-web</h1>
+      <p>The DPDFNet speech denoiser running in this browser tab (WebAssembly, in a worker). Audio never leaves the page.
+        <a href="https://github.com/sachinlodhi/dpdfnet-web">Source on GitHub</a>.</p>
+
+      <div class="row">
+        <label>Model
+          <select id="variant">
+            <option value="qint8">8-bit, 3.1 MB</option>
+          </select>
+        </label>
+        <button id="load">Load now</button>
+        <span id="status">Loads on first use.</span>
+      </div>
+
+      <section>
+        <h2>A recording</h2>
+        <p>Use your own audio, or a noisy sample. It is converted to 16 kHz mono and cleaned as fast as the browser can.</p>
+        <div class="drop" id="drop">
+          <p>Drop an audio file here, or choose one</p>
+          <input id="file" type="file" accept="audio/*" />
+        </div>
+        <div class="row">
+          <span>Or try a noisy sample:</span>
+          <button class="sample" data-name="english-street">English, street</button>
+          <button class="sample" data-name="english-restaurant">English, restaurant</button>
+          <button class="sample" data-name="hindi-street">Hindi, street</button>
+          <button class="sample" data-name="hindi-restaurant">Hindi, restaurant</button>
+          <button class="sample" data-name="french-street">French, street</button>
+          <button class="sample" data-name="spanish-restaurant">Spanish, restaurant</button>
+          <button class="sample" data-name="spanish-car">Spanish, car</button>
+          <button class="sample" data-name="french-train">French, train</button>
+        </div>
+        <div class="stats" id="fileStats"></div>
+        <div class="ab" id="fileAB" hidden>
+          <span>Original</span><audio id="fileIn" controls></audio>
+          <span>Cleaned</span><audio id="fileOut" controls></audio>
+        </div>
+      </section>
+
+      <section>
+        <h2>Your microphone</h2>
+        <p>Cleaned as it comes in, 100 ms at a time, as a call or voice app would.</p>
+        <div class="row">
+          <label><input id="browserNs" type="checkbox" /> Also use the browser's own noise suppression</label>
+        </div>
+
+        <h3>Live</h3>
+        <p>Talk and hear yourself cleaned. You hear yourself a little late: each 100 ms piece is gathered, cleaned,
+          then played. <strong>Use headphones</strong>; through speakers the microphone hears its own output.</p>
+        <div class="row">
+          <button id="liveListen" class="primary">Listen (headphones)</button>
+          <button id="liveWatch">Watch only</button>
+          <button id="liveStop" hidden>Stop</button>
+          <span id="liveHear" hidden>Hear:
+            <label><input type="radio" name="hear" value="cleaned" checked /> cleaned</label>
+            <label><input type="radio" name="hear" value="original" /> original</label>
+            <label><input type="radio" name="hear" value="off" /> nothing</label>
+          </span>
+        </div>
+        <canvas id="liveView" hidden></canvas>
+        <div class="stats" id="liveStats"></div>
+
+        <h3>Record and compare</h3>
+        <p>Records 8 seconds, cleaning it as it comes in, then plays the original and the cleaned version side by side.</p>
+        <div class="row">
+          <button id="record">Record 8 s</button>
+        </div>
+        <div class="stats" id="micStats"></div>
+        <div class="ab" id="micAB" hidden>
+          <span>Original</span><audio id="micIn" controls></audio>
+          <span>Cleaned</span><audio id="micOut" controls></audio>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./demo.js"></script>
+  </body>
+</html>
