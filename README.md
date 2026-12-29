@@ -263,7 +263,7 @@ delay, plus about 5 to 6 ms of processing. The audio device's own buffers come o
 
 Live listening adds playback on top: the page keeps 60 ms queued so that uneven chunk times do not cause gaps,
 and the speakers have their own delay. The page shows its estimate while it runs; in headless Chrome on the
-benchmark laptop that was 256 to 283 ms for the cleaned audio, not counting the microphone's own buffering.
+benchmark laptop that was 256 to 292 ms for the cleaned audio, not counting the microphone's own buffering.
 
 ## Models
 
