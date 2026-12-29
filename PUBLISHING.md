@@ -103,7 +103,9 @@ onnxruntime-web from jsDelivr, pinned to the version in `package.json`.
 ```sh
 node scripts/build_site.mjs                 # builds .cache/site/ (needs the 8-bit model in models/)
 cd .cache/site
-git init -q -b gh-pages && git add -A && git commit -q -m "Site"
+git init -q -b gh-pages && git add -A
+# A fresh repository has no identity of its own: name the author, or your global git identity is used.
+git -c user.name="NAME" -c user.email="ID+USER@users.noreply.github.com" commit -q -m "Site"
 git push --force https://github.com/sachinlodhi/dpdfnet-web.git gh-pages
 ```
 

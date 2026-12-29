@@ -67,7 +67,7 @@ const settle = (page, id, pattern, timeout) =>
 // the worklet posts, every buffer scheduled for playback, the stream and the audio context, and an
 // analyser on the gain node that feeds the speakers.
 const TAP = () => {
-    window.__tap = { inputs: [], starts: [], analyser: null, stream: null, context: null };
+    window.__tap = { inputs: [], starts: [], analyser: null, wide: null, stream: null, context: null };
     const desc = Object.getOwnPropertyDescriptor(MessagePort.prototype, 'onmessage');
     Object.defineProperty(MessagePort.prototype, 'onmessage', {
         configurable: true,
@@ -92,6 +92,10 @@ const TAP = () => {
             analyser.fftSize = 2048;
             connect.call(this, analyser);
             window.__tap.analyser = analyser;
+            const wide = this.context.createAnalyser(); // the last 2 s of what was played, at 16 kHz
+            wide.fftSize = 32768;
+            connect.call(this, wide);
+            window.__tap.wide = wide;
         }
         return connect.call(this, target, ...rest);
     };
@@ -224,6 +228,11 @@ async function checkLive(page) {
     await page.click('#liveListen');
     await settle(page, 'liveStats', 'after you speak|err', 30000);
     await page.waitForTimeout(3000);
+    const played = await page.evaluate(() => {
+        const buf = new Float32Array(window.__tap.wide.fftSize);
+        window.__tap.wide.getFloatTimeDomainData(buf);
+        return { rate: window.__tap.context.sampleRate, samples: Array.from(buf) };
+    });
     const loud = { cleaned: await loudness(page) };
     const shown = { cleaned: await page.textContent('#liveStats') };
     await page.check('input[name="hear"][value="original"]');
@@ -277,8 +286,40 @@ async function checkLive(page) {
             cleanedWant.push(...cleanPiece(k));
         } else kinds.neither += 1;
     });
+    // Joins: the 2 s actually played (cleaned setting) must be the scheduled pieces laid end to end,
+    // sample for sample; a gap or overlap at any join would show here.
+    // Line them up on the loudest 64 samples played (the cleaned audio has stretches of exact zeros,
+    // which would match anywhere).
+    const stream = tap.starts.flatMap((s) => s.data);
+    const w = played.samples;
+    let loudest = 0;
+    let energy = 0;
+    let bestEnergy = -1;
+    for (let i = 0; i < w.length; i++) {
+        energy += w[i] * w[i] - (i >= 64 ? w[i - 64] * w[i - 64] : 0);
+        if (i >= 63 && energy > bestEnergy) [bestEnergy, loudest] = [energy, i - 63];
+    }
+    let at = -1;
+    for (let o = loudest; o + w.length - loudest <= stream.length && at < 0; o++) {
+        let k = 0;
+        while (k < 64 && stream[o + k] === w[loudest + k]) k++;
+        if (k === 64) at = o - loudest;
+    }
+    const joins = { contextRate: played.rate, found: at >= 0, joinsCovered: 0, mismatched: null, maxDiff: null };
+    if (at >= 0) {
+        let mismatched = 0;
+        let maxDiff = 0;
+        w.forEach((v, i) => {
+            const d = Math.abs(v - stream[at + i]);
+            if (d > 0) mismatched += 1;
+            maxDiff = Math.max(maxDiff, d);
+        });
+        Object.assign(joins, { joinsCovered: Math.floor((at + w.length) / 1600) - Math.ceil(at / 1600), mismatched, maxDiff });
+    }
+
     return {
         stats: shown,
+        playedJoins: joins,
         pieces: { captured: tap.inputs.length, scheduled: tap.starts.length, shift: best.shift, ...kinds },
         timing: { offBeat, minLeadMs: Number(minLeadMs.toFixed(1)) },
         cleanedVsNodeDb: Number(snr(cleanedGot, cleanedWant).toFixed(1)),
