@@ -8,8 +8,9 @@ It takes 16 kHz mono audio in pieces of any length and returns cleaned 16 kHz mo
 On the laptop CPU used for the benchmarks, one stream costs about 5 to 6 ms of one core per 100 ms of audio in
 Chrome. Audio never leaves the page.
 
-**[Try it in your browser](https://sachinlodhi.github.io/dpdfnet-web/demo/):** drop in an audio file, pick a noisy
-sample or record your microphone, and hear the original and the cleaned audio side by side.
+**[Try it in your browser](https://sachinlodhi.github.io/dpdfnet-web/demo/):** talk into your microphone and hear
+it cleaned live, or drop in an audio file or pick a noisy sample and hear the original and the cleaned audio side
+by side.
 
 > **Unofficial.** This project is not affiliated with or endorsed by Ceva, Inc. (the authors of DPDFNet)
 > or by the author of fast-dpdfnet. It ports their Apache-2.0 work; see [NOTICE](NOTICE).
@@ -237,9 +238,15 @@ npm run demo   # http://127.0.0.1:8600/demo/  (PORT=... to change the port)
 ```
 
 The demo has no build step. It uses the files in `src/` and loads onnxruntime-web from `node_modules` through
-an import map. Pick an audio file to hear the original and the cleaned version side by side. You can also record
-8 seconds from the microphone and hear them side by side. The page shows the load time and the cost per chunk.
-It needs the model files in `models/` (see below).
+an import map. Pick an audio file to hear the original and the cleaned version side by side. With the
+microphone you can:
+
+- **Listen live.** Hear yourself cleaned as you talk (use headphones), switch between the cleaned audio, the
+  original and silence, and watch both as scrolling levels.
+- **Record 8 seconds** and hear the original and the cleaned version side by side.
+
+The page shows the load time and the cost per chunk. It needs the model files in `models/` (see below).
+`node demo/check.mjs` drives all of it in headless Chrome on a fake microphone (its header says what it checks).
 
 The demo page's own timings were not recorded. The table below is from `bench/`, which runs its own worker
 around the same core and runtime in headless Chrome 158, on the benchmark laptop. The bench's load time covers
@@ -253,6 +260,10 @@ checking the sha256, so expect it to be higher.
 
 With the microphone, cleaned audio comes out about 155 ms after it was spoken: the 100 ms piece, plus the 50 ms
 delay, plus about 5 to 6 ms of processing. The audio device's own buffers come on top of that.
+
+Live listening adds playback on top: the page keeps 60 ms queued so that uneven chunk times do not cause gaps,
+and the speakers have their own delay. The page shows its estimate while it runs; in headless Chrome on the
+benchmark laptop that was 256 to 283 ms for the cleaned audio, not counting the microphone's own buffering.
 
 ## Models
 

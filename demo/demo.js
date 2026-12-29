@@ -1,5 +1,6 @@
 // Demo page logic: load the denoiser, clean a file or 8 s of microphone audio, play the
-// original and the cleaned audio side by side, and show what it cost.
+// original and the cleaned audio side by side, and show what it cost. Live mode plays the
+// microphone back cleaned as you talk.
 import { createDenoiser } from '../src/createDenoiser.js';
 import { DELAY_SAMPLES as DELAY, RATE } from '../src/dpdfnetCore.js';
 import { startMicDenoiser } from '../src/micDenoiser.js';
@@ -148,8 +149,202 @@ for (const button of document.querySelectorAll('.sample')) {
     };
 }
 
+// Live: hear the microphone cleaned as you talk.
+// Each cleaned 100 ms piece is the clock. When one arrives, it (or the original piece it came
+// from) is scheduled on the capture context, exactly 0.1 s after the previous one, so playback
+// and capture share one clock and cannot drift apart. Both signals are also drawn as levels,
+// lined up in time, so the effect shows without listening.
+const LEAD = 0.06; // seconds queued ahead of the playhead, to absorb uneven arrival (chunks took up to ~30 ms)
+const COL = 160; // samples per column of the picture: 10 ms
+const COLS = 600; // columns shown: 6 s
+let live = null;
+
+const hearing = () => document.querySelector('input[name="hear"]:checked').value;
+
+function liveControls(running) {
+    $('liveListen').hidden = running;
+    $('liveWatch').hidden = running;
+    $('liveStop').hidden = !running;
+    $('liveHear').hidden = !running;
+    $('record').disabled = running;
+}
+
+// Level of each 10 ms column of `pcm`, 0 (-70 dBFS or less) to 1 (0 dBFS), into a ring.
+function levels(pcm, ring, count) {
+    const columns = pcm.length / COL;
+    for (let c = 0; c < columns; c++) {
+        let sum = 0;
+        for (let i = c * COL; i < (c + 1) * COL; i++) sum += pcm[i] * pcm[i];
+        const db = 10 * Math.log10(sum / COL + 1e-12);
+        ring[(count + c) % COLS] = Math.min(1, Math.max(0, (db + 70) / 70));
+    }
+    return count + columns;
+}
+
+function draw(state) {
+    const { canvas, ctx, dpr, colors } = state.view;
+    const w = canvas.width;
+    const lane = canvas.height / 2;
+    const cw = w / COLS;
+    ctx.clearRect(0, 0, w, canvas.height);
+    ctx.fillStyle = colors.line;
+    ctx.fillRect(0, lane, w, Math.max(1, dpr));
+    const lanes = [
+        [state.orig, state.origCount, colors.muted, 'Original'],
+        [state.clean, state.cleanCount, colors.accent, 'Cleaned'],
+    ];
+    lanes.forEach(([ring, count, color, label], n) => {
+        const mid = lane * n + lane / 2;
+        ctx.fillStyle = color;
+        for (let c = Math.max(0, state.origCount - COLS); c < count; c++) {
+            const half = Math.max(0.5 * dpr, (lane / 2 - 4 * dpr) * ring[c % COLS]);
+            ctx.fillRect(w - (state.origCount - c) * cw, mid - half, Math.max(1, cw), 2 * half);
+        }
+        ctx.fillStyle = colors.fg;
+        ctx.fillText(label, 8 * dpr, lane * n + 16 * dpr);
+    });
+}
+
+function liveText(state) {
+    const parts = [stats(state.mic.denoiser.timing, 0)];
+    const hear = hearing();
+    parts.push(hear === 'off' ? 'playback off' : `you hear it about ${Math.round(state.lagMs)} ms after you speak, plus the microphone's own buffering`);
+    parts.push(`dropouts: ${state.dropouts}`);
+    return parts.join(' · ');
+}
+
+function onLivePiece(state, piece) {
+    // The original piece this cleaned piece came from (originals arrive first).
+    const entry = state.queue.shift();
+    const original = entry?.pcm ?? new Float32Array(piece.length);
+
+    // The first 50 ms of output come before the input started (the model's delay): leave them out
+    // of the picture so the two lanes line up.
+    state.cleanCount = levels(state.cleanCount ? piece : piece.subarray(DELAY), state.clean, state.cleanCount);
+
+    if (state.gain) {
+        const context = state.mic.context;
+        const hear = hearing();
+        const pcm = hear === 'original' ? original : piece;
+        const now = context.currentTime;
+        let when = state.base + state.n * 0.1;
+        if (state.base == null || when < now + 0.005) {
+            if (state.base != null) state.dropouts += 1;
+            state.base = now + LEAD;
+            state.n = 0;
+            when = state.base;
+        }
+        const buffer = context.createBuffer(1, pcm.length, RATE);
+        buffer.copyToChannel(pcm, 0);
+        const source = context.createBufferSource();
+        source.buffer = buffer;
+        source.connect(state.gain);
+        source.start(when);
+        state.n += 1;
+        // From speaking the piece's first sample to hearing it: it was captured 100 ms (original)
+        // or 150 ms (cleaned: plus the model's 50 ms) before its piece reached this page.
+        if (entry?.at != null) {
+            const captured = (hear === 'original' ? CHUNK : CHUNK + DELAY) / RATE;
+            state.lagMs = (when - entry.at + captured + (context.outputLatency || 0) + (context.baseLatency || 0)) * 1000;
+        }
+    }
+    draw(state);
+    if (state.mic && state.origCount % 50 === 0) $('liveStats').textContent = liveText(state);
+}
+
+async function startLive(listen) {
+    if (live) return;
+    document.querySelector(`input[name="hear"][value="${listen ? 'cleaned' : 'off'}"]`).checked = true;
+    liveControls(true);
+    $('liveStats').textContent = 'Starting…';
+    const canvas = $('liveView');
+    canvas.hidden = false;
+    const dpr = devicePixelRatio || 1;
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.font = `${12 * dpr}px system-ui, sans-serif`;
+    const css = getComputedStyle(document.documentElement);
+    const color = (name) => css.getPropertyValue(name).trim();
+    const state = {
+        mic: null,
+        gain: null,
+        queue: [],
+        base: null,
+        n: 0,
+        dropouts: 0,
+        lagMs: 0,
+        orig: new Float32Array(COLS),
+        clean: new Float32Array(COLS),
+        origCount: 0,
+        cleanCount: 0,
+        view: { canvas, ctx, dpr, colors: { fg: color('--fg'), muted: color('--muted'), line: color('--line'), accent: color('--accent') } },
+    };
+    live = state;
+    const ns = $('browserNs').checked;
+    try {
+        state.mic = await startMicDenoiser({
+            ...options(),
+            audio: { channelCount: 1, noiseSuppression: ns, echoCancellation: ns, autoGainControl: ns },
+            onInput: (piece) => {
+                if (live !== state) return;
+                state.queue.push({ pcm: piece, at: state.mic?.context.currentTime });
+                if (state.queue.length > 20) state.queue.shift(); // never expected; keeps it bounded
+                state.origCount = levels(piece, state.orig, state.origCount);
+            },
+            onAudio: (piece) => {
+                if (live === state) onLivePiece(state, piece);
+            },
+        });
+    } catch (e) {
+        if (live === state) {
+            live = null;
+            liveControls(false);
+        }
+        showError($('liveStats'), e);
+        return;
+    }
+    if (live !== state) {
+        await state.mic.stop(); // Stop was pressed while the microphone was starting
+        return;
+    }
+    const context = state.mic.context;
+    state.gain = context.createGain();
+    state.gain.gain.value = hearing() === 'off' ? 0 : 1;
+    state.gain.connect(context.destination);
+    $('liveStats').textContent = 'Listening…';
+}
+
+async function stopLive() {
+    const state = live;
+    if (!state) return;
+    live = null;
+    liveControls(false);
+    if (!state.mic) {
+        $('liveStats').textContent = 'Stopped.'; // startLive stops the microphone once it has started
+        return;
+    }
+    const text = state.n ? liveText(state) : '';
+    await state.mic.stop();
+    $('liveStats').textContent = text ? `Stopped. ${text}` : 'Stopped.';
+}
+
+$('liveListen').onclick = () => startLive(true);
+$('liveWatch').onclick = () => startLive(false);
+$('liveStop').onclick = () => stopLive();
+addEventListener('pagehide', () => stopLive());
+for (const radio of document.querySelectorAll('input[name="hear"]')) {
+    radio.onchange = () => {
+        if (!live?.gain) return;
+        live.gain.gain.setTargetAtTime(hearing() === 'off' ? 0 : 1, live.mic.context.currentTime, 0.01);
+        $('liveStats').textContent = liveText(live);
+    };
+}
+
 $('record').onclick = async () => {
     $('record').disabled = true;
+    $('liveListen').disabled = true;
+    $('liveWatch').disabled = true;
     const ns = $('browserNs').checked;
     const total = RATE * 8;
     const original = new Float32Array(total);
@@ -187,5 +382,7 @@ $('record').onclick = async () => {
         showError($('micStats'), e);
     } finally {
         $('record').disabled = false;
+        $('liveListen').disabled = false;
+        $('liveWatch').disabled = false;
     }
 };
