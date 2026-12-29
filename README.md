@@ -168,7 +168,8 @@ wrong or missing file fails with a clear error rather than inside the runtime.
   ```
 
 Both setups were checked end to end, in dev and in a production build, by loading the model in headless Chrome
-and cleaning audio. Other bundlers have not been tested. If a bundler does not copy the files, import their URLs
+and cleaning audio. Those checks had the 8-bit model inside the package. An install from GitHub has none, so
+there pass `modelUrl` as shown in [Install](#install). Other bundlers have not been tested. If a bundler does not copy the files, import their URLs
 yourself and pass them in. This was also checked on Vite 8:
 
 ```js
