@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>dpdfnet-web: listening samples</title>
 <style>
   :root { color-scheme: light dark; --fg: #1b1b1b; --muted: #5f5f5f; --line: #e3e3e3; --bg: #fff; }
@@ -17,6 +18,7 @@
   .head { padding: 28px 0 6px; border-top: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
   .scene strong { display: block; }
   .scene span { font-size: 0.85rem; color: var(--muted); }
+  .text { grid-column: 2 / 4; font-size: 0.85rem; color: var(--muted); margin-top: -4px; }
   audio { width: 100%; height: 40px; }
   .label { display: none; font-size: 0.8rem; color: var(--muted); }
   footer { margin-top: 28px; font-size: 0.85rem; }
@@ -25,6 +27,7 @@
     .row { grid-template-columns: 1fr; }
     .head { display: none; }
     .label { display: block; margin-bottom: 4px; }
+    .text { grid-column: 1; }
   }
 </style>
 </head>
@@ -32,35 +35,61 @@
 <main>
   <h1>dpdfnet-web: listening samples</h1>
   <p>Noisy speech before and after <a href="https://github.com/sachinlodhi/dpdfnet-web">dpdfnet-web</a>, DPDFNet
-    speech denoising running on onnxruntime-web, with the default 8-bit model. Each clip is 10 seconds.</p>
+    speech denoising running on onnxruntime-web, with the default 8-bit model, in English, Hindi, French and Spanish. Each clip is 10 to 12 seconds.</p>
 
   <div class="row head"><div>Scene</div><div>Before</div><div>After</div></div>
 
   <div class="row">
-    <div class="scene"><strong>Street</strong><span>French, 5 dB</span></div>
-    <div><div class="label">Before</div><audio controls preload="none" src="street-noisy.wav"></audio></div>
-    <div><div class="label">After</div><audio controls preload="none" src="street-denoised.wav"></audio></div>
+    <div class="scene"><strong>English</strong><span>street, 5 dB</span></div>
+    <div><div class="label">Before</div><audio controls preload="none" src="english-street-noisy.wav"></audio></div>
+    <div><div class="label">After</div><audio controls preload="none" src="english-street-denoised.wav"></audio></div>
+    <span class="text" lang="en">“To the north and within easy reach is the romantic and fascinating town of Sintra and which was made famous to foreigners after a glowing account of its splendours recorded by Lord Byron.”</span>
   </div>
   <div class="row">
-    <div class="scene"><strong>Restaurant</strong><span>Spanish, 5 dB</span></div>
-    <div><div class="label">Before</div><audio controls preload="none" src="restaurant-noisy.wav"></audio></div>
-    <div><div class="label">After</div><audio controls preload="none" src="restaurant-denoised.wav"></audio></div>
+    <div class="scene"><strong>English</strong><span>restaurant, 5 dB</span></div>
+    <div><div class="label">Before</div><audio controls preload="none" src="english-restaurant-noisy.wav"></audio></div>
+    <div><div class="label">After</div><audio controls preload="none" src="english-restaurant-denoised.wav"></audio></div>
+    <span class="text" lang="en">“As a result, two fish species have become extinct, and two others have become endangered, including the humpback chub.”</span>
   </div>
   <div class="row">
-    <div class="scene"><strong>Car</strong><span>Spanish, 5 dB</span></div>
-    <div><div class="label">Before</div><audio controls preload="none" src="car-noisy.wav"></audio></div>
-    <div><div class="label">After</div><audio controls preload="none" src="car-denoised.wav"></audio></div>
+    <div class="scene"><strong>Hindi</strong><span>street, 5 dB</span></div>
+    <div><div class="label">Before</div><audio controls preload="none" src="hindi-street-noisy.wav"></audio></div>
+    <div><div class="label">After</div><audio controls preload="none" src="hindi-street-denoised.wav"></audio></div>
+    <span class="text" lang="hi">“कुछ अणुओं में अस्थिर केंद्रक होता है, जिसका मतलब यह है कि उनमें थोड़े या बिना किसी झटके से टूटने की प्रवृत्ति होती है,”</span>
   </div>
   <div class="row">
-    <div class="scene"><strong>Train</strong><span>French, 5 dB</span></div>
-    <div><div class="label">Before</div><audio controls preload="none" src="train-noisy.wav"></audio></div>
-    <div><div class="label">After</div><audio controls preload="none" src="train-denoised.wav"></audio></div>
+    <div class="scene"><strong>Hindi</strong><span>restaurant, 5 dB</span></div>
+    <div><div class="label">Before</div><audio controls preload="none" src="hindi-restaurant-noisy.wav"></audio></div>
+    <div><div class="label">After</div><audio controls preload="none" src="hindi-restaurant-denoised.wav"></audio></div>
+    <span class="text" lang="hi">“हॉट चॉकलेट बेल्जियम के मानकों पर बनी है. फलों का जूस महंगा है लेकिन बहुत अच्छा है.”</span>
+  </div>
+  <div class="row">
+    <div class="scene"><strong>French</strong><span>street, 5 dB</span></div>
+    <div><div class="label">Before</div><audio controls preload="none" src="french-street-noisy.wav"></audio></div>
+    <div><div class="label">After</div><audio controls preload="none" src="french-street-denoised.wav"></audio></div>
+  </div>
+  <div class="row">
+    <div class="scene"><strong>Spanish</strong><span>restaurant, 5 dB</span></div>
+    <div><div class="label">Before</div><audio controls preload="none" src="spanish-restaurant-noisy.wav"></audio></div>
+    <div><div class="label">After</div><audio controls preload="none" src="spanish-restaurant-denoised.wav"></audio></div>
+  </div>
+  <div class="row">
+    <div class="scene"><strong>Spanish</strong><span>car, 5 dB</span></div>
+    <div><div class="label">Before</div><audio controls preload="none" src="spanish-car-noisy.wav"></audio></div>
+    <div><div class="label">After</div><audio controls preload="none" src="spanish-car-denoised.wav"></audio></div>
+  </div>
+  <div class="row">
+    <div class="scene"><strong>French</strong><span>train, 5 dB</span></div>
+    <div><div class="label">Before</div><audio controls preload="none" src="french-train-noisy.wav"></audio></div>
+    <div><div class="label">After</div><audio controls preload="none" src="french-train-denoised.wav"></audio></div>
   </div>
 
   <footer>
-    <p>The clips were picked by rule, as typical results rather than the best ones. The noisy recordings are excerpts
-      from Ceva's <a href="https://huggingface.co/datasets/Ceva-IP/DPDFNet_EvalSet">DPDFNet evaluation set</a>
-      (Apache-2.0). How they were picked and made: <a href="https://github.com/sachinlodhi/dpdfnet-web/tree/main/samples">samples/README.md</a>.</p>
+    <p>The clips were picked by rule, not by ear. French and Spanish are excerpts of noisy recordings from Ceva's
+      <a href="https://huggingface.co/datasets/Ceva-IP/DPDFNet_EvalSet">DPDFNet evaluation set</a> (Apache-2.0).
+      English and Hindi are sentences from Google's <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a>
+      (CC BY 4.0), mixed with the same street and restaurant noise. How they were picked and made:
+      <a href="https://github.com/sachinlodhi/dpdfnet-web/tree/main/samples">samples/README.md</a>.</p>
     <p>dpdfnet-web is an unofficial port, not affiliated with Ceva, Inc. or the author of fast-dpdfnet.</p>
   </footer>
 </main>

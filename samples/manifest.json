@@ -1,0 +1,128 @@
+[
+  {
+    "name": "french-street",
+    "language": "French",
+    "scene": "street",
+    "snr_db": 5,
+    "source": "Ceva-IP/DPDFNet_EvalSet@24866d8: Noisy/french_street_snr5_rt60none_0_mixture_noisy.wav, 92.5-102.5 s",
+    "seconds": 10,
+    "si_snr_db": {
+      "noisy": 2.2,
+      "denoised": 13.6
+    }
+  },
+  {
+    "name": "spanish-restaurant",
+    "language": "Spanish",
+    "scene": "restaurant",
+    "snr_db": 5,
+    "source": "Ceva-IP/DPDFNet_EvalSet@24866d8: Noisy/spanish_restaurant_snr5_rt60none_0_mixture_noisy.wav, 105-115 s",
+    "seconds": 10,
+    "si_snr_db": {
+      "noisy": 2.5,
+      "denoised": 12.2
+    }
+  },
+  {
+    "name": "spanish-car",
+    "language": "Spanish",
+    "scene": "car",
+    "snr_db": 5,
+    "source": "Ceva-IP/DPDFNet_EvalSet@24866d8: Noisy/spanish_car_snr5_rt60none_0_mixture_noisy.wav, 25-35 s",
+    "seconds": 10,
+    "si_snr_db": {
+      "noisy": 4,
+      "denoised": 12.5
+    }
+  },
+  {
+    "name": "french-train",
+    "language": "French",
+    "scene": "train",
+    "snr_db": 5,
+    "source": "Ceva-IP/DPDFNet_EvalSet@24866d8: Noisy/french_train_snr5_rt60none_0_mixture_noisy.wav, 113.5-123.5 s",
+    "seconds": 10,
+    "si_snr_db": {
+      "noisy": 3.5,
+      "denoised": 15.1
+    }
+  },
+  {
+    "name": "english-street",
+    "language": "English",
+    "scene": "street",
+    "snr_db": 5,
+    "source": "google/fleurs@70bb2e8: data/en_us/audio/test.tar.gz, 10167324587744183095.wav (female speaker), mixed with street noise from Ceva-IP/DPDFNet_EvalSet french_street_snr5_rt60none_0_mixture, 0-16.96 s",
+    "text": "To the north and within easy reach is the romantic and fascinating town of Sintra and which was made famous to foreigners after a glowing account of its splendours recorded by Lord Byron.",
+    "skipped": [],
+    "seconds": 12.46,
+    "si_snr_db": {
+      "noisy": 4.7,
+      "denoised": 12.5
+    }
+  },
+  {
+    "name": "english-restaurant",
+    "language": "English",
+    "scene": "restaurant",
+    "snr_db": 5,
+    "source": "google/fleurs@70bb2e8: data/en_us/audio/test.tar.gz, 10536763405165824117.wav (male speaker), mixed with restaurant noise from Ceva-IP/DPDFNet_EvalSet spanish_restaurant_snr5_rt60none_0_mixture, 0-16.94 s",
+    "text": "As a result, two fish species have become extinct, and two others have become endangered, including the humpback chub.",
+    "skipped": [
+      {
+        "file": "1003119935936341070.wav",
+        "reason": "quiet frames only 26.4 dB below loud ones"
+      },
+      {
+        "file": "10235738076911595987.wav",
+        "reason": "changed by the model with no noise added (SI-SNR 6.1 dB)"
+      },
+      {
+        "file": "10344335557154974057.wav",
+        "reason": "changed by the model with no noise added (SI-SNR 8.8 dB)"
+      },
+      {
+        "file": "10481451226514948764.wav",
+        "reason": "quiet frames only 23.3 dB below loud ones"
+      }
+    ],
+    "seconds": 12.44,
+    "si_snr_db": {
+      "noisy": 4.6,
+      "denoised": 13.1
+    }
+  },
+  {
+    "name": "hindi-street",
+    "language": "Hindi",
+    "scene": "street",
+    "snr_db": 5,
+    "source": "google/fleurs@70bb2e8: data/hi_in/audio/test.tar.gz, 10011266027513218401.wav (male speaker), mixed with street noise from Ceva-IP/DPDFNet_EvalSet french_street_snr5_rt60none_0_mixture, 60-74.62 s",
+    "text": "कुछ अणुओं में अस्थिर केंद्रक होता है, जिसका मतलब यह है कि उनमें थोड़े या बिना किसी झटके से टूटने की प्रवृत्ति होती है,",
+    "skipped": [],
+    "seconds": 10.12,
+    "si_snr_db": {
+      "noisy": 4.6,
+      "denoised": 13
+    }
+  },
+  {
+    "name": "hindi-restaurant",
+    "language": "Hindi",
+    "scene": "restaurant",
+    "snr_db": 5,
+    "source": "google/fleurs@70bb2e8: data/hi_in/audio/test.tar.gz, 1078154098564425938.wav (female speaker), mixed with restaurant noise from Ceva-IP/DPDFNet_EvalSet spanish_restaurant_snr5_rt60none_0_mixture, 60-75.94 s",
+    "text": "हॉट चॉकलेट बेल्जियम के मानकों पर बनी है. फलों का जूस महंगा है लेकिन बहुत अच्छा है.",
+    "skipped": [
+      {
+        "file": "10107687492910459268.wav",
+        "reason": "quiet frames only 17.8 dB below loud ones"
+      }
+    ],
+    "seconds": 11.44,
+    "si_snr_db": {
+      "noisy": 4.6,
+      "denoised": 11
+    }
+  }
+]

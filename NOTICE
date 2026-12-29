@@ -54,8 +54,18 @@ Third-party works
 7. DPDFNet evaluation set: the listening samples, in the git repository's samples/ (not in the npm package)
    Ceva, Inc. Apache License 2.0.
    https://huggingface.co/datasets/Ceva-IP/DPDFNet_EvalSet (revision 24866d8ae065f0518aef0f5f0c6200f31166af98)
-   samples/*-noisy.wav are 10-second excerpts of four of its noisy recordings, and samples/*-denoised.wav
-   are the same excerpts after denoising with this project. samples/README.md names the source files.
+   samples/french-*-noisy.wav and samples/spanish-*-noisy.wav are 10-second excerpts of four of its noisy
+   recordings, and the matching *-denoised.wav files are the same excerpts after denoising with this
+   project. The background noise in the English and Hindi samples is taken from two of the same
+   recordings. samples/manifest.json names every source file.
+
+8. FLEURS: the speech in the English and Hindi listening samples, in samples/ (not in the npm package)
+   Google. Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+   https://huggingface.co/datasets/google/fleurs (revision 70bb2e84b976b7e960aa89f1c648e09c59f894dd)
+   Alexis Conneau, Min Ma, Simran Khanuja, Yu Zhang, Vera Axelrod, Siddharth Dalmia, Jason Riesa,
+   Clara Rivera, Ankur Bapna, "FLEURS: Few-shot Learning Evaluation of Universal Representations of
+   Speech", 2022.
+   samples/english-*.wav and samples/hindi-*.wav contain four of its test sentences, changed as below.
 
 
 Changes made (Apache License 2.0, section 4(b))
@@ -72,8 +82,12 @@ Changes made (Apache License 2.0, section 4(b))
   dpdfnet-web makes no further change to the graphs or the weights.
 - models/dpdfnet.json: the filterbank and normalisation constants read from fast-dpdfnet's
   engine, the models' input and output names, and each file's sha256.
-- samples/*.wav: excerpts cut from the DPDFNet evaluation set's noisy recordings, with a 20 ms
-  fade in and out. The denoised files are this project's output for the whole recording, cut to
-  the same window. No other processing is applied.
+- samples/french-*.wav, samples/spanish-*.wav: excerpts cut from the DPDFNet evaluation set's noisy
+  recordings, with a 20 ms fade in and out. The denoised files are this project's output for the
+  whole recording, cut to the same window. No other processing is applied.
+- samples/english-*.wav, samples/hindi-*.wav: a FLEURS sentence, set to -26 dBFS and mixed at 5 dB
+  SNR with background noise taken from the evaluation set (its noisy recording minus its clean
+  reference), after 5 s of noise alone; cut to the sentence plus 0.5 s either side, with a 20 ms
+  fade. The denoised files are this project's output for the whole mix, cut to the same window.
 - New in this project: the Web Worker and the main-thread handle, the stream queue, the
   microphone helper, the Node helper, the tests, the demo and the export script.

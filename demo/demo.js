@@ -141,7 +141,7 @@ for (const button of document.querySelectorAll('.sample')) {
         try {
             const res = await fetch(new URL(`../samples/${name}-noisy.wav`, import.meta.url));
             if (!res.ok) throw new Error(`could not fetch the ${name} sample (HTTP ${res.status})`);
-            await cleanRecording(await res.blob(), `the ${name} sample`);
+            await cleanRecording(await res.blob(), `the ${button.textContent} sample`);
         } catch (err) {
             showError($('fileStats'), err);
         }

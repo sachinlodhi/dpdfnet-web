@@ -8,6 +8,7 @@ The audio is the committed samples/*.wav, unchanged except for resampling to 48 
 Needs numpy, scipy, matplotlib and ffmpeg (with libx264).
 """
 import argparse
+import json
 import subprocess
 import wave
 from pathlib import Path
@@ -21,11 +22,10 @@ from scipy.signal import stft
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "samples"
+# Titles from samples/manifest.json, e.g. "English, street noise, 5 dB SNR".
 SCENES = {
-    "street": "Street, French, 5 dB SNR",
-    "restaurant": "Restaurant, Spanish, 5 dB SNR",
-    "car": "Car, Spanish, 5 dB SNR",
-    "train": "Train, French, 5 dB SNR",
+    m["name"]: f'{m["language"]}, {m["scene"]} noise, {m["snr_db"]} dB SNR'
+    for m in json.loads((SAMPLES / "manifest.json").read_text(encoding="utf-8"))
 }
 W, H = 1280, 360  # video size
 X0, X1 = 40, 1240  # spectrogram left and right edge, px

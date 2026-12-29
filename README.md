@@ -31,18 +31,42 @@ The full measurements, with ranges, are in [REPORT.md](REPORT.md).
 
 ## Listen
 
-Four 10-second excerpts from Ceva's evaluation set, picked as typical results, before and after the default
-8-bit model:
+Noisy speech at 5 dB SNR, before and after the default 8-bit model. Each video plays the noisy clip, then
+the cleaned one.
 
-| scene | before | after |
+**English, street noise**
+
+https://github.com/user-attachments/assets/268e5d6b-6dd4-46fa-af7a-00ef4d7f28e9
+
+**Hindi, restaurant noise**
+
+https://github.com/user-attachments/assets/c48dd5b3-2a09-42eb-9879-8589e75a6a8d
+
+**Spanish, car noise**
+
+https://github.com/user-attachments/assets/70344a1e-8179-4690-8358-e1451f8f89c2
+
+**French, train noise**
+
+https://github.com/user-attachments/assets/c81b8df8-da82-4e05-923f-e53ebb798449
+
+All eight samples, as WAV files:
+
+| | before | after |
 |---|---|---|
-| street (French) | [noisy](samples/street-noisy.wav) | [denoised](samples/street-denoised.wav) |
-| restaurant (Spanish) | [noisy](samples/restaurant-noisy.wav) | [denoised](samples/restaurant-denoised.wav) |
-| car (Spanish) | [noisy](samples/car-noisy.wav) | [denoised](samples/car-denoised.wav) |
-| train (French) | [noisy](samples/train-noisy.wav) | [denoised](samples/train-denoised.wav) |
+| English, street | [noisy](samples/english-street-noisy.wav) | [denoised](samples/english-street-denoised.wav) |
+| English, restaurant | [noisy](samples/english-restaurant-noisy.wav) | [denoised](samples/english-restaurant-denoised.wav) |
+| Hindi, street | [noisy](samples/hindi-street-noisy.wav) | [denoised](samples/hindi-street-denoised.wav) |
+| Hindi, restaurant | [noisy](samples/hindi-restaurant-noisy.wav) | [denoised](samples/hindi-restaurant-denoised.wav) |
+| French, street | [noisy](samples/french-street-noisy.wav) | [denoised](samples/french-street-denoised.wav) |
+| Spanish, restaurant | [noisy](samples/spanish-restaurant-noisy.wav) | [denoised](samples/spanish-restaurant-denoised.wav) |
+| Spanish, car | [noisy](samples/spanish-car-noisy.wav) | [denoised](samples/spanish-car-denoised.wav) |
+| French, train | [noisy](samples/french-train-noisy.wav) | [denoised](samples/french-train-denoised.wav) |
 
-The [listening page](https://sachinlodhi.github.io/dpdfnet-web/samples/) plays them side by side, and
-[samples/README.md](samples/README.md) says how they were picked and made.
+The [listening page](https://sachinlodhi.github.io/dpdfnet-web/samples/) plays them all in the browser.
+[samples/README.md](samples/README.md) says where they come from and how they were picked: French and Spanish
+are real noisy recordings from Ceva's evaluation set; English and Hindi are FLEURS sentences mixed with the
+same noise.
 
 ## Install
 
