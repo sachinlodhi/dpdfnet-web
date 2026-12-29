@@ -92,6 +92,22 @@ gh repo create OWNER/dpdfnet-web --public --source . --push
 # or: git remote add origin git@github.com:OWNER/dpdfnet-web.git && git push -u origin HEAD
 ```
 
+## The demo site (GitHub Pages)
+
+The demo and the listening samples are served from the `gh-pages` branch at
+<https://sachinlodhi.github.io/dpdfnet-web/>. That branch holds only the built site, as a single commit that
+each deploy replaces, so the 8-bit model it carries never enters `main`'s history. The site loads
+onnxruntime-web from jsDelivr, pinned to the version in `package.json`.
+
+```sh
+node scripts/build_site.mjs                 # builds .cache/site/ (needs the 8-bit model in models/)
+cd .cache/site
+git init -q -b gh-pages && git add -A && git commit -q -m "Site"
+git push --force https://github.com/sachinlodhi/dpdfnet-web.git gh-pages
+```
+
+Pages is set to deploy from the `gh-pages` branch, root folder. A push redeploys it within a minute or two.
+
 ## Create the Release with the model files
 
 ```sh

@@ -1,7 +1,8 @@
 # Listening samples
 
 Four 10-second excerpts of noisy speech, before and after dpdfnet-web's default 8-bit model (`qint8`).
-GitHub downloads `.wav` files rather than playing them; [index.html](index.html) has players for each pair.
+GitHub downloads `.wav` files rather than playing them; [index.html](index.html), live at
+<https://sachinlodhi.github.io/dpdfnet-web/samples/>, has players for each pair.
 
 | scene | language | excerpt of the source | before | after | SI-SNR against the clean reference |
 |---|---|---|---|---|---|
@@ -44,3 +45,16 @@ The script downloads the noisy and clean recordings (about 32 MB, cached in `.ca
 whole noisy recording with `denoiseArray` from `dpdfnet-web/node`, as a stream would see it. Then it cuts the same
 window from the noisy and denoised audio, with a 20 ms fade in and out against clicks. No gain or other
 processing is applied. The SI-SNR column compares each excerpt with the same window of the clean reference.
+
+## Videos for the README
+
+GitHub plays uploaded video, not audio, inline in a README. So each pair is also a 20 s video: the noisy excerpt,
+then the denoised one, under a spectrogram of both with a moving playhead. The audio is these WAV files,
+resampled to 48 kHz AAC.
+
+```sh
+python3 scripts/make_sample_videos.py        # writes .cache/sample-videos/*.mp4 (needs numpy, scipy, matplotlib, ffmpeg)
+```
+
+The videos are uploaded to GitHub (dropped into an issue comment box, which gives a `user-attachments` URL) and
+linked from the README; they are not committed.

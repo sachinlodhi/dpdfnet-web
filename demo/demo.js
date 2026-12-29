@@ -79,19 +79,16 @@ function showError(el, e) {
 }
 
 $('variant').onchange = () => {
-    $('status').textContent = 'Not loaded.';
-    $('file').disabled = true;
-    $('record').disabled = true;
+    $('status').textContent = 'Loads on first use.';
 };
 
+// Optional: everything below loads the model itself. This only fetches it ahead of time.
 $('load').onclick = async () => {
     $('status').textContent = 'Loading…';
     const d = createDenoiser(options());
     try {
         const { loadMs } = await d.ready;
         $('status').textContent = `Loaded in ${loadMs} ms.`;
-        $('file').disabled = false;
-        $('record').disabled = false;
     } catch (e) {
         showError($('status'), e);
     } finally {
@@ -99,22 +96,57 @@ $('load').onclick = async () => {
     }
 };
 
-$('file').onchange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    $('fileStats').textContent = 'Cleaning…';
+const fileControls = () => [$('file'), ...document.querySelectorAll('.sample')];
+
+async function cleanRecording(blob, name) {
+    fileControls().forEach((el) => { el.disabled = true; });
+    $('fileStats').textContent = `Cleaning ${name}…`;
     try {
-        const pcm = await decode16k(file);
+        const pcm = await decode16k(blob);
         const { clean, timing, wallMs, loadMs } = await cleanAll(pcm);
         const seconds = pcm.length / RATE;
-        $('fileStats').textContent = `${seconds.toFixed(1)} s of audio, model loaded in ${loadMs} ms. ${stats(timing, seconds, wallMs)}`;
+        $('fileStats').textContent = `${name}: ${seconds.toFixed(1)} s of audio, model loaded in ${loadMs} ms. ${stats(timing, seconds, wallMs)}`;
         $('fileIn').src = wav(pcm);
         $('fileOut').src = wav(clean);
         $('fileAB').hidden = false;
     } catch (err) {
         showError($('fileStats'), err);
+    } finally {
+        fileControls().forEach((el) => { el.disabled = false; });
     }
+}
+
+$('file').onchange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) cleanRecording(file, file.name);
 };
+
+// Drop a file anywhere on the page.
+let dragDepth = 0;
+addEventListener('dragenter', (e) => { e.preventDefault(); if (++dragDepth === 1) $('drop').classList.add('over'); });
+addEventListener('dragleave', () => { if (--dragDepth === 0) $('drop').classList.remove('over'); });
+addEventListener('dragover', (e) => e.preventDefault());
+addEventListener('drop', (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    $('drop').classList.remove('over');
+    const file = e.dataTransfer?.files?.[0];
+    if (file && !$('file').disabled) cleanRecording(file, file.name);
+});
+
+// The noisy halves of the listening samples (samples/README.md).
+for (const button of document.querySelectorAll('.sample')) {
+    button.onclick = async () => {
+        const name = button.dataset.name;
+        try {
+            const res = await fetch(new URL(`../samples/${name}-noisy.wav`, import.meta.url));
+            if (!res.ok) throw new Error(`could not fetch the ${name} sample (HTTP ${res.status})`);
+            await cleanRecording(await res.blob(), `the ${name} sample`);
+        } catch (err) {
+            showError($('fileStats'), err);
+        }
+    };
+}
 
 $('record').onclick = async () => {
     $('record').disabled = true;

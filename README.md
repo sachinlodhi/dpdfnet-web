@@ -8,6 +8,9 @@ It takes 16 kHz mono audio in pieces of any length and returns cleaned 16 kHz mo
 On the laptop CPU used for the benchmarks, one stream costs about 5 to 6 ms of one core per 100 ms of audio in
 Chrome. Audio never leaves the page.
 
+**[Try it in your browser](https://sachinlodhi.github.io/dpdfnet-web/demo/):** drop in an audio file, pick a noisy
+sample or record your microphone, and hear the original and the cleaned audio side by side.
+
 > **Unofficial.** This project is not affiliated with or endorsed by Ceva, Inc. (the authors of DPDFNet)
 > or by the author of fast-dpdfnet. It ports their Apache-2.0 work; see [NOTICE](NOTICE).
 
@@ -38,8 +41,8 @@ Four 10-second excerpts from Ceva's evaluation set, picked as typical results, b
 | car (Spanish) | [noisy](samples/car-noisy.wav) | [denoised](samples/car-denoised.wav) |
 | train (French) | [noisy](samples/train-noisy.wav) | [denoised](samples/train-denoised.wav) |
 
-GitHub downloads these files rather than playing them. [samples/index.html](samples/index.html) plays them
-side by side, and [samples/README.md](samples/README.md) says how they were picked and made.
+The [listening page](https://sachinlodhi.github.io/dpdfnet-web/samples/) plays them side by side, and
+[samples/README.md](samples/README.md) says how they were picked and made.
 
 ## Install
 
