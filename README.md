@@ -26,6 +26,21 @@ Chrome. Audio never leaves the page.
 
 The full measurements, with ranges, are in [REPORT.md](REPORT.md).
 
+## Listen
+
+Four 10-second excerpts from Ceva's evaluation set, picked as typical results, before and after the default
+8-bit model:
+
+| scene | before | after |
+|---|---|---|
+| street (French) | [noisy](samples/street-noisy.wav) | [denoised](samples/street-denoised.wav) |
+| restaurant (Spanish) | [noisy](samples/restaurant-noisy.wav) | [denoised](samples/restaurant-denoised.wav) |
+| car (Spanish) | [noisy](samples/car-noisy.wav) | [denoised](samples/car-denoised.wav) |
+| train (French) | [noisy](samples/train-noisy.wav) | [denoised](samples/train-denoised.wav) |
+
+GitHub downloads these files rather than playing them. [samples/index.html](samples/index.html) plays them
+side by side, and [samples/README.md](samples/README.md) says how they were picked and made.
+
 ## Install
 
 ```sh
