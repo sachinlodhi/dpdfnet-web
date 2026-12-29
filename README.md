@@ -70,13 +70,33 @@ same noise.
 
 ## Install
 
+dpdfnet-web is **not on npm yet**, so `npm install dpdfnet-web` will not find it. If a package with that name
+shows up on npm before this section changes, it is not this project. Install from GitHub instead:
+
 ```sh
-npm install dpdfnet-web
+npm install github:sachinlodhi/dpdfnet-web
 ```
 
-This also installs `onnxruntime-web` 1.31.1. The package includes the 8-bit model (3.1 MB) and its settings file
-`dpdfnet.json`. The full-precision model (8.7 MB) is not in the package; see [Models](#models). To use it,
-download it and pass `variant: 'fp32'` together with `modelUrl` (or `modelPath` in Node).
+This also installs `onnxruntime-web` 1.31.1 and the settings file `dpdfnet.json`, but no model: the `.onnx`
+files are kept out of git. Download the 8-bit model (3.1 MB) from the demo site:
+
+```sh
+curl -LO https://sachinlodhi.github.io/dpdfnet-web/models/dpdfnet_bt_t10_qint8.onnx
+```
+
+Until the package is on npm, every example below needs one extra option pointing at that file:
+
+```js
+// Browser: serve the file with your app
+createDenoiser({ modelUrl: '/dpdfnet_bt_t10_qint8.onnx', onAudio });
+
+// Node
+await denoiseFile('noisy.wav', { out: 'clean.wav', modelPath: 'dpdfnet_bt_t10_qint8.onnx' });
+```
+
+The file is checked against the sha256 in `dpdfnet.json` before it is loaded, so a wrong download fails with a
+clear error. Both lines were tested on a fresh install from GitHub, in Chrome and in Node 22. The full-precision
+model (8.7 MB) is not hosted anywhere; [Models](#models) shows how to build it.
 
 ## Browser
 
@@ -235,16 +255,22 @@ delay, plus about 5 to 6 ms of processing. The audio device's own buffers come o
 
 ## Models
 
-| file | size | in the npm package | |
+| file | size | where to get it | |
 |---|---|---|---|
-| `models/dpdfnet_bt_t10_qint8.onnx` | 3.1 MB (2.4 MB gzip) | yes | 8-bit weights; exactly 100 ms per call; the default |
-| `models/dpdfnet_bt_fp32.onnx` | 8.7 MB (8.0 MB gzip) | no | full precision; any multiple of 10 ms per call |
-| `models/dpdfnet.json` | 32 KB | yes | filterbank, normalisation constants, tensor names, each file's sha256 |
+| `models/dpdfnet_bt_t10_qint8.onnx` | 3.1 MB (2.4 MB gzip) | the demo site, or the export below | 8-bit weights; exactly 100 ms per call; the default |
+| `models/dpdfnet_bt_fp32.onnx` | 8.7 MB (8.0 MB gzip) | the export below | full precision; any multiple of 10 ms per call |
+| `models/dpdfnet.json` | 32 KB | in git | filterbank, normalisation constants, tensor names, each file's sha256 |
 
 To get the models:
 
-- **From a release.** Download the files from the project's GitHub Releases into `models/`.
-- **By exporting them yourself.** You need Python 3.10 or newer:
+- **The 8-bit model, from the demo site.**
+
+  ```sh
+  curl -Lo models/dpdfnet_bt_t10_qint8.onnx https://sachinlodhi.github.io/dpdfnet-web/models/dpdfnet_bt_t10_qint8.onnx
+  npm run check-models
+  ```
+
+- **Both models, by exporting them yourself.** You need Python 3.10 or newer:
 
   ```sh
   python3 -m venv .venv

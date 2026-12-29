@@ -24,8 +24,8 @@ and `eval/results/*.json`, and the scripts that produced it are in `bench/` and 
 - **What it is.** dpdfnet-web is fast-dpdfnet's streaming runtime for Ceva's DPDFNet baseline model, ported to
   JavaScript. It takes 16 kHz mono audio and cleans it in 10 ms frames, in a Web Worker or in Node, on
   onnxruntime-web 1.31.1 (WebAssembly, CPU, 1 thread). It uses two exports of the same checkpoint:
-  - an 8-bit model (`qint8`): the default, in the npm package, fixed 100 ms chunks;
-  - a full-precision model (`fp32`): a Release asset or rebuilt by the export script, any multiple of 10 ms.
+  - an 8-bit model (`qint8`): the default, the one the package ships, fixed 100 ms chunks;
+  - a full-precision model (`fp32`): rebuilt by the export script, any multiple of 10 ms.
 - **It matches the Python original and Ceva's published output.**
   - **fp32:** over 3,377 evaluation files, under the same streaming protocol, it matches fast-dpdfnet in
     Python with a largest difference of 6.9e-6, at least 110 dB SNR (median 134 dB).

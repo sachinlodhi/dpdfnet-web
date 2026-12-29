@@ -19,6 +19,6 @@ for (const [variant, { file, sha256 }] of Object.entries(info.models)) {
     ok &&= match;
 }
 if (!ok) {
-    console.error('Get the models from the GitHub Release or run scripts/export_model.py (see README, "Models").');
+    console.error('Download the 8-bit model from the demo site, or run scripts/export_model.py (see README, "Models").');
     process.exit(1);
 }

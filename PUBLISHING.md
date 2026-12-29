@@ -47,8 +47,9 @@ always includes. `bench/`, `eval/`, `demo/`, `test/`, `scripts/` and `fixtures/`
    - `README.md`: the "GitHub Releases" mention, if you want a direct link.
    - `CHANGELOG.md`: replace "(unreleased)" with the release date. The Release below uses this file as its
      notes.
-   - If you do not publish to npm, change the README's "Install" section. `npm install dpdfnet-web` only works
-     once the package is on npm. An install from GitHub has no `.onnx` file, because the models are not in git.
+   - The README's "Install" section installs from GitHub and downloads the 8-bit model from the demo site,
+     because the package is not on npm yet. Once it is, put `npm install dpdfnet-web` back and drop the
+     `modelUrl`/`modelPath` note.
 2. **Keep the measurements in step.** `REPORT.md` and the tables in `README.md` come from `bench/results/` and
    `eval/results/`. If you re-run either, update both.
 3. **Check the models.** `models/` must hold the model files whose hashes match `models/dpdfnet.json`:
@@ -107,6 +108,10 @@ git push --force https://github.com/sachinlodhi/dpdfnet-web.git gh-pages
 ```
 
 Pages is set to deploy from the `gh-pages` branch, root folder. A push redeploys it within a minute or two.
+
+The README's "Install" and "Models" sections send people to the site's copy of the 8-bit model,
+`models/dpdfnet_bt_t10_qint8.onnx`. `build_site.mjs` always includes it; keep it there until the package is on
+npm or a Release holds it.
 
 ## Create the Release with the model files
 
